@@ -1,4 +1,4 @@
-const VERSION = '29.12. · 1';
+const VERSION = '29.12. · 2';
 const USERS = { aurora: 'Aurora', vivica: 'Vivica' };
 const RAWG = 'https://api.rawg.io/api';
 
@@ -51,17 +51,18 @@ const safeImg = u => /^https:\/\/media\.rawg\.io\//.test(u || '') ? u : '';
 const small = u => safeImg(u).replace('/media/games/', '/media/crop/600/400/games/').replace('/media/screenshots/', '/media/crop/600/400/screenshots/');
 
 /* ---------- Anmeldung ---------- */
-const PIN_HASH = '138c0d83ca87eed6437518b1a81ef97e2a74feed4a455f6276b62bb07e240079';   // dieselbe PIN wie Movielist
+const PIN_HASH = '0f2cb44170f42cc966535f392a10dcd4499426df69dc476f1bf36609f7fa8c1e';   // eigene vierstellige PIN
+const MOVIE_HASH = '138c0d83ca87eed6437518b1a81ef97e2a74feed4a455f6276b62bb07e240079';   // Gerät ist schon bei Movielist angemeldet
 async function sha256(s) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const pinOk = () => ['gamelist-pin', 'movielist-pin'].some(k => localStorage.getItem(k) === PIN_HASH);
+const pinOk = () => localStorage.getItem('gamelist-pin') === PIN_HASH || localStorage.getItem('movielist-pin') === MOVIE_HASH;
 function showWho() { $('#pinBox').classList.add('hidden'); $('#whoBox').classList.remove('hidden'); }
 $('#pin').oninput = async () => {
   const v = $('#pin').value.replace(/\D/g, '');
   $('#pin').value = v; $('#pinErr').textContent = '';
-  if (v.length < 6) return;
+  if (v.length < 4) return;
   if (await sha256(v) === PIN_HASH) { localStorage.setItem('gamelist-pin', PIN_HASH); showWho(); }
   else { $('#pinErr').textContent = 'Falsche PIN'; $('#pin').value = ''; }
 };
